@@ -206,10 +206,14 @@ enum SwitchSupervisor {
         guard posix_spawn_file_actions_addopen(&actions, STDIN_FILENO, "/dev/null", O_RDONLY, 0) == 0,
               posix_spawn_file_actions_addopen(&actions, STDOUT_FILENO, "/dev/null", O_WRONLY, 0) == 0,
               posix_spawn_file_actions_addopen(&actions, STDERR_FILENO, "/dev/null", O_WRONLY, 0) == 0 else { exit(126) }
-        let strings = ["/bin/zsh", "-c", command].map { strdup($0) }
+        let strings = ["/bin/zsh", "-c", command].map { argument in
+            argument.withCString { strdup($0) }
+        }
         defer { strings.forEach { free($0) } }
         var argv = strings + [nil]
-        let environment = ProcessInfo.processInfo.environment.map { strdup("\($0.key)=\($0.value)") }
+        let environment = ProcessInfo.processInfo.environment.map { entry in
+            "\(entry.key)=\(entry.value)".withCString { strdup($0) }
+        }
         defer { environment.forEach { free($0) } }
         var envp = environment + [nil]
         var child: pid_t = 0
