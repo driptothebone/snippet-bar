@@ -1,0 +1,15 @@
+Snippet Bar 1.3.16 — macOS 14+
+
+1. Drag “Snippet Bar.app” to the Applications shortcut in this disk image.
+2. Eject the image and open Snippet Bar from Applications.
+3. GitHub release (Developer ID signed and notarized): click Open if prompted. If blocked, run `shasum -a 256 Snippet-Bar-1.3.16.dmg` and compare the result with the checksum on the release page. Use System Settings → Privacy & Security → Open Anyway only if the checksum matches and macOS merely says it cannot verify the app.
+4. Local source build (ad-hoc signed, not notarized): if blocked, use System Settings → Privacy & Security → Open Anyway only for a build you made yourself. For either route, stop if macOS says the app is damaged or harmful. Do not disable Gatekeeper or remove quarantine.
+5. Click the menu-bar item → Dashboard to add or edit snippets. In Retro, Dashboard is the small grey bottom-left footer link; the wide rectangular gear opens the dashboard on Settings (Appearance, Macros, Agents, About). Copy needs no extra permission.
+6. For Paste, enable Snippet Bar in System Settings → Privacy & Security → Accessibility, then focus an ordinary editable field. Paste refuses active macOS Secure Input.
+7. Optional: give a snippet a global shortcut in its editor (Record Shortcut) to use it as a macro from any app.
+8. For scripts and agents: Snippet Bar links its snippet-bar command as ~/.local/bin/snippet-bar at launch (only if that path is free or holds Snippet Bar’s own broken link). Dashboard → gear → Agents shows it, can remove or reinstall it, and has a line to give your agent. snippet-bar doctor checks the setup.
+
+Snippet data remains local at:
+~/Library/Application Support/SnippetBar/snippets.json
+
+Existing compatible data is preserved. The installer does not modify or replace that file.

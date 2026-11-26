@@ -1,0 +1,15 @@
+{
+  "$snippetBar": {"switchMigration": true},
+  "Everyday": {
+    "Greeting": "Hello!",
+    "Sign-off": "Thanks,\nHave a good day!",
+    "Current directory": "pwd"
+  },
+  "Mac": {
+    "Keep Mac Awake": {"body": "caffeinate", "kind": "switch"}
+  },
+  "Git": {
+    "Status": "git status",
+    "Recent commits": "git log --oneline -5"
+  }
+}

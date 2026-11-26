@@ -1,0 +1,50 @@
+# AGENTS.md
+
+This file is for coding agents. **Part 1** helps you set up snippet-bar for a user. **Part 2** is for agents changing this repository's code.
+
+Actionable work lives in GitHub issues. Do not create session logs, flag files or progress notes.
+
+---
+
+# Part 1 — Setting up snippet-bar for a user
+
+snippet-bar is a local macOS menu-bar app for saved text snippets and small macros. It has no network service and needs no account.
+
+1. **Install** the release DMG from GitHub Releases ([RELEASE.md](RELEASE.md), [INSTALL.txt](INSTALL.txt)). Compare its SHA-256 with the release page. The release is Developer ID signed and notarized by Apple: on first open the user clicks **Open** on macOS's downloaded-app question. Source builds are ad-hoc signed. If macOS rejects the signature, stop. Do not disable Gatekeeper or strip quarantine.
+2. **Permissions:** pasting into other apps needs **Accessibility**. Only the user can grant it; `snippet-bar doctor` reports it with the exact place (**System Settings › Privacy & Security › Accessibility**, turn on Snippet Bar). Tell them the exact click. Never automate or bypass it.
+3. **Command line:** on by default. At launch the app links its offline `snippet-bar` command as `~/.local/bin/snippet-bar` (only where that path is free or already its own link; never over someone else's file). No Settings click is needed; `snippet-bar cli status` shows the link and `PATH`, and **Settings › Agents** can remove or reinstall it. Everything the app does is a command ([docs/CLI.md](docs/CLI.md)): snippets, categories, copy, `run --yes`, switches (through the running app), macros, `settings` (theme, Dock, menu bar…) and `doctor`. Use `--json`. Deleting, running a command (`run`, which grants control) and `paste` need `--yes`: check with the user first. `paste CATEGORY NAME --target BUNDLE_ID --yes` types a Paste snippet into the named app through the running app; it needs Accessibility and never pastes into whatever is in front.
+4. **Execute snippets** run commands on the user's Mac after a confirmation. Never create or import one without showing the user the exact command.
+5. Report what you installed, which permissions are still needed and anything you changed.
+
+---
+
+# Part 2 — Changing the code (contributors)
+
+## Scope and boundaries
+
+- Native Swift app (`Package.swift`, `Sources/SnippetBar`, `Tests`). Do not commit app bundles, build caches, credentials, machine-specific paths or private notes.
+- Building is never permission to install, launch the installed app, touch the user's snippets, publish or clean up. Those are owner decisions, asked each time.
+- Keep extra Git worktrees outside this repo.
+
+## Build and validate
+
+```sh
+swift build && swift test
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts/tests
+python3 scripts/bounded_build.py run    # managed universal app at .bounded-output/SnippetBar.app
+```
+
+The bounded build runs `scripts/build-app.sh` with a 4 GiB space reserve; see [docs/BUILD-STORAGE.md](docs/BUILD-STORAGE.md). Never bypass a low-space refusal. UI changes need both themes and a real launch of a test copy; tests never use the user's real snippet file.
+
+## Invariants
+
+- Snippet writes go through the repository's advisory lock with stale-write checks; the CLI and the app never overwrite each other's changes.
+- The CLI is offline and does everything the app does (`SnippetCLI.appActions` lists each app action and its command, `CLIParityTests` checks them). A new app action needs its command in the same change. It acts only on an explicit command (`copy`, `run --yes`, `switch on|off`, `paste --target BUNDLE_ID --yes`, `settings set`). Paste goes through the running app, needs Accessibility (`doctor` reports it) and an explicit target app; it never pastes blind. On macOS switches go through the running app (request files in the snippets folder, by fingerprint only); on Linux the command runs them itself (`resume` at login). No network API.
+- The `~/.local/bin/snippet-bar` link (`CLILink`) is created only on a free path or over a link into a Snippet Bar app, never over, through or instead of anyone else's file, and never fails the launch. A user's Remove is remembered per link path.
+- Linux builds only the CLI (`Package.swift` `#if os(Linux)`): keep the shared files in its list free of AppKit/SwiftUI/Carbon, and put Linux-only code in `Linux/` folders.
+- Execute snippets use structured argv and always ask before running. They are not sandboxed; say so plainly in docs.
+- Paste targets the app captured when the panel opened; never paste blind into whatever is frontmost.
+
+## Releases
+
+Public source comes only from the allowlisted export (`scripts/release-allowlist.txt`, [docs/PUBLIC-EXPORT.md](docs/PUBLIC-EXPORT.md)); `scripts/verify_fresh_snapshot.sh` checks it. Packaging: `scripts/package-dmg.sh` and `scripts/verify-release.sh`. Release builds use the [Developer ID route](docs/DEVELOPER-ID.md); source builds stay ad-hoc signed. Notarization uses a local credential profile, never secret values in source or logs. Publishing, pushing, releases and visibility changes need explicit owner approval.

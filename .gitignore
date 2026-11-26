@@ -1,0 +1,55 @@
+# Swift Package Manager
+.build/
+.swiftpm/
+
+# Bounded build output/cache
+.bounded-output/
+.bounded-cache/
+
+# Build artifacts
+build/
+dist/
+release/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+
+# macOS
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+
+# tic-tools base — generated output, caches and machine-local secrets only.
+# Public export eligibility is separate: scripts/release-allowlist.txt.
+build/
+dist/
+.build/
+.bounded-output/
+.bounded-cache/
+*.app
+*.dmg
+*.zip
+.cache/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.DS_Store
+xcuserdata/
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+*.log
+*.local.json
+.claude/settings.local.json
+worktrees/
+.claude/worktrees/

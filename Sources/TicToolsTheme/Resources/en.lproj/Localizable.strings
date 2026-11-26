@@ -1,0 +1,21 @@
+/* App interface only. User snippet data and command-line output are not translated. */
+"A slow scan band drifts down the window, like an old CRT refreshing." = "A slow scan band drifts down the window, like an old CRT refreshing.";
+"Accent colour" = "Accent colour";
+"App colour" = "App colour";
+"Appearance" = "Appearance";
+"CRT refresh sweep" = "CRT refresh sweep";
+"Collapse %@" = "Collapse %@";
+"Expand %@" = "Expand %@";
+"Follows the accent colour in System Settings › Appearance." = "Follows the accent colour in System Settings › Appearance.";
+"Neon CRT: dark glass, grid, scanlines, pixel headings." = "Neon CRT: dark glass, grid, scanlines, pixel headings.";
+"Off" = "Off";
+"Off while Reduce Motion is on in System Settings › Accessibility › Display." = "Off while Reduce Motion is on in System Settings › Accessibility › Display.";
+"On" = "On";
+"Only in the Retro CRT theme." = "Only in the Retro CRT theme.";
+"Retro CRT" = "Retro CRT";
+"Retro CRT always uses %@'s colour." = "Retro CRT always uses %@'s colour.";
+"Standard" = "Standard";
+"Switches, buttons and pickers use %@'s colour." = "Switches, buttons and pickers use %@'s colour.";
+"System accent" = "System accent";
+"The standard macOS look." = "The standard macOS look.";
+"Theme" = "Theme";

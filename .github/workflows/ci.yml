@@ -1,0 +1,99 @@
+name: Snippet Bar CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  macos:
+    name: Snippet Bar full test suite
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+      - name: Show tool versions
+        shell: bash
+        run: |
+          xcodebuild -version
+          swift --version
+          python3 --version
+      - name: Test shipped Python scripts
+        shell: bash
+        run: |
+          python3 -m unittest discover -s scripts/tests -v
+      - name: Build the app, CLI and tests
+        shell: bash
+        run: |
+          swift build
+          swift build --build-tests
+          products="$(swift build --show-bin-path)"
+          test -x "$products/SnippetBar"
+          test -x "$products/snippet-bar"
+      - name: Run every XCTest class with a hang watchdog
+        shell: bash
+        run: |
+          # Each class runs alone so a hang names its class. A class that exceeds
+          # its limit is sampled (stack of the stuck process), killed and counted as failed.
+          classes=$(grep -rhoE '(final )?class [A-Za-z0-9]+: XCTestCase' Tests/SnippetBarTests \
+            --include='*.swift' --exclude-dir=Linux | awk '{print $(NF-1)}' | tr -d ':' | sort -u)
+          failed=()
+          for cls in $classes; do
+            log="$RUNNER_TEMP/$cls.log"
+            start=$(date +%s)
+            swift test --skip-build --disable-swift-testing --filter "SnippetBarTests[.]$cls/" > "$log" 2>&1 &
+            pid=$!
+            outcome=""
+            while kill -0 "$pid" 2>/dev/null; do
+              if [ $(( $(date +%s) - start )) -ge 240 ]; then
+                outcome=HANG
+                for x in $(pgrep -f 'xctest|SnippetBarPackageTests' || true); do
+                  sample "$x" 3 -file "$RUNNER_TEMP/$cls.$x.sample" >/dev/null 2>&1 || true
+                done
+                pkill -TERM -P "$pid" 2>/dev/null || true
+                pkill -f 'xctest|SnippetBarPackageTests' 2>/dev/null || true
+                kill "$pid" 2>/dev/null || true
+                break
+              fi
+              sleep 2
+            done
+            status=0; wait "$pid" || status=$?
+            secs=$(( $(date +%s) - start ))
+            [ -z "$outcome" ] && { [ "$status" -eq 0 ] && outcome=PASS || outcome=FAIL; }
+            count=$(sed -n 's/.*Executed \([0-9]*\) tests\{0,1\},.*/\1/p' "$log" | tail -1)
+            echo "$outcome $cls ${secs}s tests=${count:-0}"
+            if [ "$outcome" != PASS ]; then
+              failed+=("$cls")
+              echo "::group::$cls output (last 80 lines)"; tail -n 80 "$log"; echo "::endgroup::"
+              for s in "$RUNNER_TEMP/$cls".*.sample; do
+                [ -f "$s" ] || continue
+                echo "::group::$cls stack sample $(basename "$s")"; head -n 120 "$s"; echo "::endgroup::"
+              done
+            fi
+          done
+          if [ ${#failed[@]} -gt 0 ]; then echo "FAILED: ${failed[*]}"; exit 1; fi
+          echo "ALL CLASSES PASSED"
+      - name: Verify universal source packaging
+        if: github.event_name != 'pull_request'
+        shell: bash
+        run: |
+          export SNIPPETBAR_OUTPUT_DIR="$RUNNER_TEMP/snippet-bar-source"
+          bash scripts/build-app.sh --source-build
+          codesign --verify --deep --strict --verbose=2 "$SNIPPETBAR_OUTPUT_DIR/SnippetBar.app"

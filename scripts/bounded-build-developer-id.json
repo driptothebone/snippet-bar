@@ -1,0 +1,18 @@
+{
+  "name": "snippetbar-universal-app",
+  "output": ".bounded-output/developer-id/SnippetBar.app",
+  "command": ["bash", "scripts/build-app.sh", "--developer-id"],
+  "verify": [["python3", "scripts/developer_id.py", "verify-app", "--app", "{artifact}"]],
+  "toolchain": [
+    ["python3", "scripts/developer_id.py", "preflight"],
+    ["swift", "--version"],
+    ["xcrun", "--sdk", "macosx", "--show-sdk-version"]
+  ],
+  "environment": ["SNIPPETBAR_SIGN_IDENTITY", "SNIPPETBAR_SIGN_TEAM", "TIC_PRIVACY_DENYLIST", "NOTARY_PROFILE_NAME"],
+  "inputs": ["{env:TIC_PRIVACY_DENYLIST}"],
+  "set_environment": {
+    "SNIPPETBAR_BUILD_DIR": "{repo}/.bounded-cache",
+    "SNIPPETBAR_OUTPUT_DIR": "{repo}/.bounded-output/developer-id"
+  },
+  "reserve_gib": 4
+}

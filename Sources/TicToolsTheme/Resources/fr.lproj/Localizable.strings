@@ -1,0 +1,21 @@
+/* App interface only. User snippet data and command-line output are not translated. */
+"A slow scan band drifts down the window, like an old CRT refreshing." = "Une bande parcourt lentement la fenêtre, comme sur un ancien écran cathodique.";
+"Accent colour" = "Couleur d’accent";
+"App colour" = "Couleur de l’app";
+"Appearance" = "Apparence";
+"CRT refresh sweep" = "Balayage CRT";
+"Collapse %@" = "Replier %@";
+"Expand %@" = "Déplier %@";
+"Follows the accent colour in System Settings › Appearance." = "Suit la couleur d’accent des Réglages Système › Apparence.";
+"Neon CRT: dark glass, grid, scanlines, pixel headings." = "Écran cathodique néon : fond sombre, grille, lignes de balayage et titres en pixels.";
+"Off" = "Arrêt";
+"Off while Reduce Motion is on in System Settings › Accessibility › Display." = "Désactivé si Réduire les animations est activé dans Réglages Système › Accessibilité › Affichage.";
+"On" = "Marche";
+"Only in the Retro CRT theme." = "Uniquement avec le thème Retro CRT.";
+"Retro CRT" = "Retro CRT";
+"Retro CRT always uses %@'s colour." = "Retro CRT utilise toujours la couleur de %@.";
+"Standard" = "Standard";
+"Switches, buttons and pickers use %@'s colour." = "Les interrupteurs, boutons et sélecteurs utilisent la couleur de %@.";
+"System accent" = "Accent système";
+"The standard macOS look." = "L’apparence standard de macOS.";
+"Theme" = "Thème";

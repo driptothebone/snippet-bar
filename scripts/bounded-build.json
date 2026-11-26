@@ -1,0 +1,35 @@
+{
+  "name": "snippetbar-universal-app",
+  "output": ".bounded-output/SnippetBar.app",
+  "command": [
+    "bash",
+    "scripts/build-app.sh",
+    "--source-build"
+  ],
+  "verify": [
+    [
+      "codesign",
+      "--verify",
+      "--deep",
+      "--strict",
+      "{artifact}"
+    ]
+  ],
+  "toolchain": [
+    [
+      "swift",
+      "--version"
+    ],
+    [
+      "xcrun",
+      "--sdk",
+      "macosx",
+      "--show-sdk-version"
+    ]
+  ],
+  "set_environment": {
+    "SNIPPETBAR_BUILD_DIR": "{repo}/.bounded-cache",
+    "SNIPPETBAR_OUTPUT_DIR": "{repo}/.bounded-output"
+  },
+  "reserve_gib": 4
+}
