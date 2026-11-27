@@ -4,6 +4,7 @@
 # Private notes, real snippet data, Git history and generated output are excluded.
 # AGENTS.md is explicitly exported; native build guidance lives in README.md.
 # Run scripts/verify_fresh_snapshot.sh for strict privacy and native/Python tests.
+.github/workflows/ci.yml
 .gitignore
 AGENTS.md
 Config/Info.plist
