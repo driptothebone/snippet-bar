@@ -20,6 +20,8 @@ snippet-bar is a local macOS menu-bar app for saved text snippets and small macr
 
 # Part 2 — Changing the code (contributors)
 
+Work is tracked in GitHub issues: [CONTRIBUTING.md](CONTRIBUTING.md) covers labels, pull requests and releases.
+
 ## Scope and boundaries
 
 - Native Swift app (`Package.swift`, `Sources/SnippetBar`, `Tests`). Do not commit app bundles, build caches, credentials, machine-specific paths or private notes.
