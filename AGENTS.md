@@ -53,6 +53,17 @@ python3 scripts/bounded_build.py run    # managed universal app at .bounded-outp
 
 The bounded build runs `scripts/build-app.sh` with a 4 GiB space reserve; see [docs/BUILD-STORAGE.md](docs/BUILD-STORAGE.md). Never bypass a low-space refusal. UI changes need both themes and a real launch of a test copy; tests never use the user's real snippet file.
 
+Where `mac-run` exists, run the Swift commands above through it, as shown in the next section.
+
+## Heavy work on the maintainer's computers
+
+Only for computers that have the command `machines`. Skip this anywhere else. `machines setup` prints the full rules, also for the other computers.
+
+- **Heavy build on the Mac mini** (Xcode, Swift, signing): put `mac-run --disk N --` in front. N is how many GB it needs while building. Builds run one after the other. When it refuses because the disk is too full, this project's rule applies: managed build output is removed only after the owner approves the exact `plan`.
+- While it waits, let it wait: use a long timeout or run it in the background. Never go around it because it is busy.
+- **Need a simulator, phone, engine, model or other big tool?** Run `machines <name>` before you install one. It says which computer has it and how busy that is. "Unknown" or "not on the list" means ask the maintainer.
+- Heavy commands here: `mac-run --disk 5 -- python3 scripts/bounded_build.py run`, `mac-run --disk 1 -- sh -c 'swift build && swift test'` and `mac-run --disk 1 -- bash scripts/verify_fresh_snapshot.sh`
+
 ## Invariants
 
 - Snippet writes go through the repository's advisory lock with stale-write checks; the CLI and the app never overwrite each other's changes.
