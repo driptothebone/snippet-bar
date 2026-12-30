@@ -1,25 +1,14 @@
 # AGENTS.md
 
+# First step, in every session
+
+Open and read the file `AGENTS.local.md` next to this one before you answer or do anything else, also for a small question. It has rules for this computer that you can't guess from this file, and they win where the two differ. No such file? Then carry on. Git ignores it, so never commit it.
+
 This file is for coding agents. **Part 1** helps you set up snippet-bar for a user. **Part 2** is for agents changing this repository's code.
 
 Actionable work lives in GitHub issues. Do not create session logs, flag files or progress notes.
 
 ---
-
-# In every session
-
-The person you work with often reads on a phone, between other things, with no context. They need to see at a glance where the work stands.
-
-- A session works on one GitHub issue. Read the issue, its comments and any linked PR or review first, then do the research you need before proposing anything.
-- Lead with the answer in plain words: what is wrong, what you found, and the fix you recommend, or the one choice you need from them. Leave out file paths, test names and history unless they ask.
-- In an interactive session, make no edits until the person says go.
-- Check a doubt before you raise it. For example, if CI runs the full test suite, green CI on the pushed head already proves the suite passed.
-- Genuinely separate work you find becomes its own issue, not part of this PR.
-- End every reply with exactly one status line, as the very last line:
-  - `✅ PR #N ready to review`: pushed and marked ready for review on GitHub. CI and review run after that; you don't wait for them.
-  - `✅ Nothing left here: <why, in a few words>`: merged, closed or handed off; the session can be closed.
-  - `⏳ Not done: <what is left, in a few words>`
-  - `❓ Waiting on you: <the one question>`
 
 # Part 1 — Setting up snippet-bar for a user
 
@@ -52,19 +41,6 @@ python3 scripts/bounded_build.py run    # managed universal app at .bounded-outp
 ```
 
 The bounded build runs `scripts/build-app.sh` with a 4 GiB space reserve; see [docs/BUILD-STORAGE.md](docs/BUILD-STORAGE.md). Never bypass a low-space refusal. UI changes need both themes and a real launch of a test copy; tests never use the user's real snippet file.
-
-Where `mac-run` exists, run the Swift commands above through it, as shown in the next section.
-
-## Heavy work on the maintainer's computers
-
-Only for computers that have the command `machines`. Skip this anywhere else. `machines setup` prints the full rules, also for the other computers.
-
-- **Heavy build on the Mac mini** (Xcode, Swift, signing): put `mac-run --disk N --` in front. N is how many GB it needs while building. Builds run one after the other. When it refuses because the disk is too full, this project's rule applies: managed build output is removed only after the owner approves the exact `plan`.
-- **Heavy command on one of the other computers:** they have a queue command too, and `machines setup` prints it. Add `--project <name>` to it when starting over SSH outside a T3 thread.
-- Run heavy commands in the background or with a long timeout. When the queue says there is no room soon, tell the maintainer in this thread what takes the room and ask what to do, then carry on with work that needs no heavy command.
-- If nobody answers, leave the job in the queue. Never go around the queue, stop someone else's job, or change the priority (`machines priority` is read-only for agents; only the maintainer changes it).
-- **Need a simulator, phone, engine, model or other big tool?** Run `machines <name>` before you install one. It says which computer has it and how busy that is. "Unknown" or "not on the list" means ask the maintainer.
-- Heavy commands here: `mac-run --disk 5 -- python3 scripts/bounded_build.py run`, `mac-run --disk 1 -- sh -c 'swift build && swift test'` and `mac-run --disk 1 -- bash scripts/verify_fresh_snapshot.sh`
 
 ## Invariants
 
