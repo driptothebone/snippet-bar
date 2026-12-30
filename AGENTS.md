@@ -1,10 +1,12 @@
 # AGENTS.md
 
+# First step, in every session
+
+Run `cat AGENTS.local.md` before you answer or do anything else, also for a small question. It has rules for this computer that you can't guess from this file, and they win where the two differ. No such file? Then carry on. Git ignores it, so never commit it.
+
 This file is for coding agents. **Part 1** helps you set up snippet-bar for a user. **Part 2** is for agents changing this repository's code.
 
 Actionable work lives in GitHub issues. Do not create session logs, flag files or progress notes.
-
-If `AGENTS.local.md` exists next to this file, read it before you start. It holds private notes for this computer and is never committed. It adds to this file, and wins where the two differ.
 
 ---
 
